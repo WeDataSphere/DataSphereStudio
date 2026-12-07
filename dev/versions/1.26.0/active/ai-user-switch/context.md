@@ -2249,3 +2249,9 @@ Stage 7 未完成（lastCompletedStage 保持 6.1），不提交 7→8 推进。
 - **流转**：DPMS 52158166（TC-F-07）已流转通过（updateTestCaseStatus updatedCount=1）。
 - **executionEvidence 累计 11 条用例ID（12/21 测试点）已流转**；未流转 9 条用例ID（52158162/63 需 hadoop 身份 DSS 登录会话、52158167~71 列 SIT、52158172 需 aiSwitch=false、52158175 需 ITSM 链路）。
 - 说明：hadoop 直登受限不影响 sshc 36000 端口 hadoop 通道执行日志 grep，无需代理登录。
+
+## 2026-12-08 补记：TC-R-04 裁剪与 hadoop 授权自助添加根因
+
+- **用例裁剪**：按测试负责人（用户）决策删除 TC-R-04（ITSM导入代理用户回归）——导入链路非本需求改动面。测试用例文档 §2.3 已删行并留变更记录，DPMS 52158175 移出执行范围（无删除接口留原态不执行），UAT执行记录同步更新。
+- **hadoop 授权自助添加根因（源码证实）**：加授权真实路由为 `POST /dss/scriptis/proxy/add`（@RequestBody），入口硬校验 `DSSCommonConf.SUPER_ADMIN_LIST`，非超级管理员一律 "Only super admin can add proxy users."（ScriptisProxyUserController.java:38-48）；父类 DssProxyUserController 无 add 路由。ryanchen 无法自助加 hadoop 授权 → TC-F-03 维持未执行（需超管/ITSM 预置授权或 SIT），TC-F-04 核心断言（hadoop_ai 不豁免、400 拒绝）已由 ryanchen→hadoop_ai 实测证实。
+- 临时凭据/脚本/远端提取的 class 已清理（远端 /tmp/pxclass 删除被 sshc 黑名单拦截，/tmp 随重启自动清理）。
