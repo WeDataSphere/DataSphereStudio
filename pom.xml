@@ -53,6 +53,10 @@
         <c3p0.version>0.14.0</c3p0.version>
         <mchange.commons.java.version>0.6.0</mchange.commons.java.version>
         <netty.version>4.2.13.Final</netty.version>
+        <!-- REQ-05安全工单升级(563782, 1.26.0): hibernate-validator统一仲裁6.2.6.Final（6.x末版，
+             修复CVE-2020-10693/CVE-2023-1932等，javax.validation 2.0线，Java 8兼容）；
+             覆盖gateway-support 6.2.5.Final与jersey-bean-validation传递的6.0.17.Final -->
+        <hibernate-validator.version>6.2.6.Final</hibernate-validator.version>
         <math3.version>3.1.1</math3.version>
         <httpclient.version>4.5.13</httpclient.version>
         <httpmime.version>4.5.13</httpmime.version>
@@ -132,6 +136,12 @@
                 <version>${netty.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
+            </dependency>
+            <!-- 563782 hibernate-validator 组件升级：dependencyManagement 统一仲裁 6.2.6.Final -->
+            <dependency>
+                <groupId>org.hibernate.validator</groupId>
+                <artifactId>hibernate-validator</artifactId>
+                <version>${hibernate-validator.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.apache.commons</groupId>

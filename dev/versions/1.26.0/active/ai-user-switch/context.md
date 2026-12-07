@@ -1,25 +1,16 @@
 ---
+stage7SkillSequence: ["test-code-generator", "test-executor"]
+frontendE2EMode: "n/a"
+needFrontendE2E: false
+status: "development"
 contextSchemaVersion: '1.0'
-contextRevision: 14
-checkpointId: "1.26.0:REQ-01:6:2026-11-16T20:40:00+08:00"
+contextRevision: 15
+checkpointId: "1.26.0:REQ-01:7:2026-11-25T21:45:00+08:00"
 checkpointState: clean
-currentStage: '6'
-lastCompletedStage: '6'
-stageHistory:
-- '0'
-- '1'
-- '1.1'
-- '1.2'
-- '1.6'
-- 2
-- 2.1
-- 3
-- 4
-- 5
-- 6
-skipDecisions:
-  '1.1': executed
-  '1.2': skipped
+currentStage: "7"
+lastCompletedStage: "6.1"
+stageHistory: ["0", "1", "1.1", "1.2", "1.6", "2", "2.1", "3", "4", "5", "5.5", "6", "6.1"]
+skipDecisions: {"1.1": "executed", "1.2": "skipped", "6.1": "skipped_by_config"}
 rollbackHistory: []
 taskName: ai-user-switch
 requirementType: ENHANCE
@@ -137,7 +128,7 @@ decisionLog:
 - hadoop用户不允许切换_ai用户
 - 功能属性=后端
 createdAt: '2026-11-11T09:40:00+08:00'
-updatedAt: "2026-11-13T16:40:00+08:00"
+updatedAt: "2026-11-25T21:35:00+08:00"
 stabilityRisks:
 - risk_type: 依赖
   affected_scope: dss-framework-proxy-user-service setProxyUser 链路 → linkis-mg 网关
@@ -2209,3 +2200,16 @@ stageOutputs 的 '2' 条目（写入于 2026-11-12T15:30:00+08:00）：
 
 **injection_risk**: level=N/A（非插件需求），跳过注入攻击测试
 | 6 | 测试用例生成 | 成功 | docs/1.26.0/testing/REQ-01_..._测试用例.md | 2026-11-16T20:40:00+08:00 | 20用例生成并同步DPMS（327880+560976）；B4转测试补执行；B5.5评审通过 |
+
+## 🧪 Stage 7 入口态（2026-11-25T21:35:00+08:00，blocked）
+
+**4.8 前端路由判定**: functionAttributes=[后端]、frontendType 为空 → needFrontendE2E=false；stage7SkillSequence=[test-code-generator, test-executor]。交付物（setProxyUser后端接口）无前端改动；仓库级前端信号（web/、next-web/）属平台自身前端，与本需求无关。
+
+**7.9b 对账冲突（留痕待确认）**: 独立探测器报告仓库级 has_frontend_code=True 与 needFrontendE2E=false 冲突。建议处置=确认无需E2E并记录依据（本需求纯后端、functionAttributes=后端）；待用户下次会话确认后闭合。
+
+**阻断清单**:
+- ⛔ 20条用例(TC-F/D/R/B)需对dev环境172.21.158.252 DssProxyUserController.setProxyUser接口发起真实请求：context.md未保存登录凭据/测试账号（2026-11-16冒烟S-2使用会话内临时凭据，未落盘）
+- ⛔ R-001(linkis治理站点governanceStationAdmin链路不可用降级)等故障注入场景需配合环境侧操作（停引擎/改aiSwitch配置），无法单边执行
+- ⛔ B7.5用例流转与B6/B7守卫依赖用例执行结果，执行未发生前不可推进
+
+Stage 7 未完成（lastCompletedStage 保持 6.1），不提交 7→8 推进。恢复条件=补齐上述外部输入后重入 stage-7.md checklist。

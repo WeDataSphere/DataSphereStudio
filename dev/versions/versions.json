@@ -41,47 +41,8 @@
         }
       ],
       "repositories": [],
-      "nextReqIndex": 3,
+      "nextReqIndex": 6,
       "requirements": [
-        {
-          "name": "个人权限自检删除用户权限",
-          "rawFullName": "【低风险】【系统优化】【DSS】【权限管理】【后端需求】个人权限自检删除用户权限",
-          "reqIndex": 2,
-          "reqPrefix": "REQ-04",
-          "type": "OPTIMIZE",
-          "priority": "P1",
-          "dpmsStoryId": 559046,
-          "reqSubsystemId": "5425",
-          "repositoryId": null,
-          "status": "development",
-          "currentStage": "6",
-          "lastCompletedStage": "5.5",
-          "stageHistory": [
-            "0",
-            "1",
-            "1.1",
-            "2",
-            "2.1",
-            "3",
-            "3.2",
-            "4",
-            "5.5",
-            "6"
-          ],
-          "skipDecisions": {
-            "1.1": "executed",
-            "2.1": "executed"
-          },
-          "rollbackHistory": [],
-          "contextPath": "dev/versions/1.26.0/active/permission-selfcheck-sql/context.md",
-          "contextSchemaVersion": "1.0",
-          "contextRevision": 2,
-          "stage1HookDone": false,
-          "stage2HookDone": false,
-          "biz_task_id": null,
-          "biz_session_id": null,
-          "biz_api_url": "http://localhost:50009"
-        },
         {
           "name": "AI用户切换",
           "rawFullName": "【中风险】【用户体验优化】【DSS】【Scriptis-代理用户】【后端需求】AI用户切换",
@@ -94,7 +55,7 @@
           "repositoryId": null,
           "status": "development",
           "currentStage": "7",
-          "lastCompletedStage": "6",
+          "lastCompletedStage": "6.1",
           "stageHistory": [
             "0",
             "1",
@@ -105,19 +66,195 @@
             "2.1",
             "3",
             "4",
-            "5"
+            "5",
+            "5.5",
+            "6",
+            "6.1"
           ],
           "skipDecisions": {
             "1.1": "executed",
-            "1.2": "skipped"
+            "1.2": "skipped",
+            "6.1": "skipped_by_config"
           },
           "rollbackHistory": [],
           "contextPath": "dev/versions/1.26.0/active/ai-user-switch/context.md",
           "contextSchemaVersion": "1.0",
-          "contextRevision": 13,
-          "checkpointId": "1.26.0:REQ-01:5:2026-11-13T16:40:00+08:00",
+          "contextRevision": 15,
+          "checkpointId": "1.26.0:REQ-01:7:2026-11-25T21:45:00+08:00",
           "stage1HookDone": true,
           "stage2HookDone": true,
+          "biz_task_id": null,
+          "biz_session_id": null,
+          "biz_api_url": "http://localhost:50009",
+          "stageOutputs": {
+            "6": {
+              "status": "completed",
+              "summary": "recovered_from_artifacts：20条用例(TC-F/D/R/B, 52158160~52158179)经提交b16ecf6cde同步DPMS(测试集327880+story 560976)；B4转提测与B5.5评审(测试用例评审-REQ-01新增AI用户切换, ryanchen/stacyyan)历史完成；injection_risk=NA(非插件需求)跳过注入测试",
+              "artifacts": [
+                {
+                  "type": "test_plan",
+                  "path": "docs/1.26.0/testing/REQ-01_AI用户切换_测试方案.md"
+                },
+                {
+                  "type": "test_case_cache",
+                  "path": "dev/.testcase-cache/1.26.0-REQ-01.json"
+                }
+              ],
+              "decisions": [
+                "stage6_recovered_from_artifacts",
+                "b5.5_review_passed_history"
+              ],
+              "risks": [],
+              "contextUpdates": {},
+              "completedAt": "2026-11-25T21:35:00+08:00"
+            },
+            "6.1": {
+              "status": "skipped",
+              "summary": "按项目级 fast_mode 配置跳过（回归测试同步 module-testing-manager）",
+              "artifacts": [],
+              "decisions": [
+                "skipped_by_config"
+              ],
+              "risks": [],
+              "contextUpdates": {},
+              "completedAt": "2026-11-25T21:35:00+08:00"
+            },
+            "7": {
+              "status": "blocked",
+              "summary": "Stage 7 入口态已落账：4.8路由 needFrontendE2E=false（functionAttributes=后端, frontendType空, 交付物无前端改动, stage7SkillSequence=[test-code-generator,test-executor]）；7.9b对账冲突(仓库级has_frontend_code=True)已留痕待用户确认；测试执行因外部依赖缺失阻断",
+              "artifacts": [],
+              "decisions": [
+                "s4.8_no_frontend_e2e",
+                "s7.9b_conflict_recorded_pending_confirmation"
+              ],
+              "risks": [
+                "frontend_e2e_declined_pending_confirmation"
+              ],
+              "contextUpdates": {},
+              "blockers": [
+                "20条用例(TC-F/D/R/B)需对dev环境172.21.158.252 DssProxyUserController.setProxyUser接口发起真实请求：context.md未保存登录凭据/测试账号（2026-11-16冒烟S-2使用会话内临时凭据，未落盘）",
+                "R-004(linkis不可用降级)等故障注入场景需配合环境侧操作（停引擎/改aiSwitch配置），无法单边执行",
+                "B7.5用例流转与B6/B7守卫依赖用例执行结果，执行未发生前不可推进"
+              ],
+              "completedAt": ""
+            }
+          }
+        },
+        {
+          "name": "个人权限自检删除用户权限",
+          "rawFullName": "【低风险】【系统优化】【DSS】【权限管理】【后端需求】个人权限自检删除用户权限",
+          "reqIndex": 2,
+          "reqPrefix": "REQ-04",
+          "type": "OPTIMIZE",
+          "priority": "P1",
+          "dpmsStoryId": 559046,
+          "reqSubsystemId": "5425",
+          "repositoryId": null,
+          "status": "development",
+          "currentStage": "7",
+          "lastCompletedStage": "6.1",
+          "stageHistory": [
+            "0",
+            "1",
+            "1.1",
+            "2",
+            "2.1",
+            "3",
+            "3.2",
+            "4",
+            "5.5",
+            "6",
+            "6.1"
+          ],
+          "skipDecisions": {
+            "1.1": "executed",
+            "2.1": "executed",
+            "6.1": "skipped_by_config"
+          },
+          "rollbackHistory": [],
+          "contextPath": "dev/versions/1.26.0/active/permission-selfcheck-sql/context.md",
+          "contextSchemaVersion": "1.0",
+          "contextRevision": 3,
+          "stage1HookDone": false,
+          "stage2HookDone": false,
+          "biz_task_id": null,
+          "biz_session_id": null,
+          "biz_api_url": "http://localhost:50009",
+          "checkpointId": "1.26.0:REQ-04:7:2026-11-25T21:45:00+08:00",
+          "stageOutputs": {
+            "6": {
+              "status": "completed",
+              "summary": "recovered_from_artifacts：12条用例(T-1~T-12, 52158428~52158439)经提交b0ef860ed同步DPMS(测试集327880+story 559046)；本轮补执行B5.5测试用例评审通过(savaTestCaseReview code=0)；injection_risk缺省按非插件SQL需求跳过注入测试",
+              "artifacts": [
+                {
+                  "type": "test_plan",
+                  "path": "docs/1.26.0/testing/REQ-04_权限自检删除_测试方案.md"
+                },
+                {
+                  "type": "test_case_cache",
+                  "path": "dev/.testcase-cache/1.26.0-REQ-04.json"
+                }
+              ],
+              "decisions": [
+                "stage6_recovered_from_artifacts",
+                "b5.5_review_passed"
+              ],
+              "risks": [],
+              "contextUpdates": {},
+              "completedAt": "2026-11-25T20:55:00+08:00"
+            },
+            "6.1": {
+              "status": "skipped",
+              "summary": "按项目级 fast_mode 配置跳过（回归测试同步 module-testing-manager）",
+              "artifacts": [],
+              "decisions": [
+                "skipped_by_config"
+              ],
+              "risks": [],
+              "contextUpdates": {},
+              "completedAt": "2026-11-25T20:55:00+08:00"
+            },
+            "7": {
+              "status": "blocked",
+              "summary": "Stage 7 入口态已落账：4.8路由 needFrontendE2E=false（functionAttributes=后端, frontendType空, 交付物无前端改动, stage7SkillSequence=[test-code-generator,test-executor]）；7.9b对账冲突(仓库级has_frontend_code=True)已留痕待用户确认；测试执行因外部依赖缺失阻断",
+              "artifacts": [],
+              "decisions": [
+                "s4.8_no_frontend_e2e",
+                "s7.9b_conflict_recorded_pending_confirmation"
+              ],
+              "risks": [
+                "frontend_e2e_declined_pending_confirmation"
+              ],
+              "contextUpdates": {},
+              "blockers": [
+                "T-1~T-12为SIT MySQL脚本执行用例：deployment-config.json testing.database host/user为空，本会话无SIT库连接配置，无法代执行",
+                "T-4事务删除前置数据：8条待删授权三元组明细需用户从UM检视结果/ITSM单12570114提供",
+                "T-10~T-12生产执行走ITSM工单链路，不属于本流程自动化范围"
+              ],
+              "completedAt": ""
+            }
+          }
+        },
+        {
+          "name": "hibernate-validator组件升级",
+          "rawFullName": "【低风险】【系统优化】【DSS】【安全漏洞】【后端需求】hibernate-validator组件升级",
+          "reqIndex": 5,
+          "reqPrefix": "REQ-05",
+          "type": "OPTIMIZE",
+          "priority": "P1",
+          "dpmsStoryId": 563782,
+          "reqSubsystemId": "5425",
+          "repositoryId": null,
+          "status": "development",
+          "currentStage": "3",
+          "stageHistory": [
+            "3"
+          ],
+          "skipDecisions": {},
+          "rollbackHistory": [],
+          "contextPath": "docs/1.26.0",
+          "contextSchemaVersion": "1.0",
+          "directMode": true,
           "biz_task_id": null,
           "biz_session_id": null,
           "biz_api_url": "http://localhost:50009"
