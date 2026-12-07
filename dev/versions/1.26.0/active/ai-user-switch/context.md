@@ -2247,5 +2247,5 @@ Stage 7 未完成（lastCompletedStage 保持 6.1），不提交 7→8 推进。
 - **勘误**：此前"118.206/119.46 两节点无 dss-apps-server 部署目录"为误判——仅探测了旧路径 `/appcom/Install/Apache/Deploy/DSS`；实际部署根为 `/appcom/Install/dss`，两节点均在运行（jps -l：119.46 pid 62925、118.206 pid 77595，`com.webank.wedatasphere.dss.apps.DSSAppsServerApplication`）。
 - **证据**：经 sshc hadoop 通道 grep 两节点 `/appcom/logs/dssInstall/dss-apps-server.out`——119.46 命中 6 处、118.206 命中 8 处 `user ryanchen bypass proxy authorization by aiSwitch, target ryanchen_ai.`，来源 `ScriptisProxyUserController#isAiSwitchBypass`（172 行），时间戳 2026-12-08 00:26:35 与并发用例（TC-B-02/B-03）执行时刻吻合，请求分摊两节点。
 - **流转**：DPMS 52158166（TC-F-07）已流转通过（updateTestCaseStatus updatedCount=1）。
-- **executionEvidence 累计 12/20 测试点**；未流转 8 条（52158162/63 需 hadoop 会话、52158167~71 列 SIT、52158172 需 aiSwitch=false、52158175 需 ITSM 链路）。
+- **executionEvidence 累计 11 条用例ID（12/21 测试点）已流转**；未流转 9 条用例ID（52158162/63 需 hadoop 身份 DSS 登录会话、52158167~71 列 SIT、52158172 需 aiSwitch=false、52158175 需 ITSM 链路）。
 - 说明：hadoop 直登受限不影响 sshc 36000 端口 hadoop 通道执行日志 grep，无需代理登录。
