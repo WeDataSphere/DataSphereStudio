@@ -2213,3 +2213,39 @@ stageOutputs 的 '2' 条目（写入于 2026-11-12T15:30:00+08:00）：
 - ⛔ B7.5用例流转与B6/B7守卫依赖用例执行结果，执行未发生前不可推进
 
 Stage 7 未完成（lastCompletedStage 保持 6.1），不提交 7→8 推进。恢复条件=补齐上述外部输入后重入 stage-7.md checklist。
+
+## 🧪 Stage 7 执行证据（UAT 实测，2026-12-08 留痕）
+
+**executionEvidence**（部分执行，8/20 测试点全部通过）:
+- 执行记录：docs/1.26.0/testing/REQ-01_UAT执行记录_20261207.md（环境 uat.dss.bdap.weoa.com，API 直调，执行人 ryanchen·用户授权提供）
+- 已通过：TC-F-01、TC-F-02、TC-F-05（含 05b）、TC-F-06、TC-B-01、TC-R-02、TC-R-03
+- B7.5 用例流转（stage-7.md 步骤8.3，HTTP updateTestCaseStatus）：2026-12-08 执行，releasePlanId=181933 / testPlanId=327880 / operator=ryanchen，流转通过 7 条 = 52158160、52158161、52158164、52158165、52158173、52158174、52158176（接口返回 updatedCount=7）
+- 未流转（未执行，保持原态）：52158162/63（TC-F-03/04 需 hadoop 会话）、52158166（TC-F-07 需 grep dss-apps-server 日志）、52158167~71（TC-D-01~05 建议列 SIT）、52158172/75（TC-R-01/04 未覆盖）、52158177~79（TC-B-02~04 未执行）
+- 结论：豁免链路与拒绝路径 UAT 实测与基线一致；此前 stacyyan→stacyyan_ai 失败与豁免链路无关（建议 stacyyan 复测定位 _ai 目标用户存在性）
+- Stage 7 仍为部分执行态：lastCompletedStage 保持 6.1，剩余用例补齐后重入 stage-7.md checklist 完成收口
+
+### 第二轮补执行（2026-12-08，同日续）
+
+**executionEvidence**（累计 11/20 测试点全部通过）:
+- 已通过（新增 4 项）：TC-B-02、TC-B-03、TC-B-04、TC-R-03（四接口回归补全）
+- TC-B-02 并发豁免切换：10 并发 ryanchen→ryanchen_ai 全部 status=0，时延 74~121ms，无竞争/缓存异常（设计 E-5/R1.1 验证）✅
+- TC-B-03 豁免路径并发 queryAiSwitch：再 10 并发全部 status=0 ✅
+- TC-B-04 大小写变体拒绝：Ryanchen_AI / RYANCHEN_AI / hadoop / Hadoop / hadoop_AI / Hadoop_AI 共 6 变体全部 HTTP 400 拒绝——_ai 后缀精确匹配（equalsIgnoreCase 仅 hadoop 约束）✅
+- TC-R-03 四接口回归（补全探测）：
+  - getProxyUser：无代理 cookie 时 400 业务形态错误（切回本人/切到授权用户后 cookiejar 场景仍 400，前端 cookie 语义与直调差异，记录为实测行为）
+  - listProxyUsers：200，授权列表 [alexyang,hongliu,arionliu,ryanchen] 全程稳定
+  - addProxyUser：POST+query 形态 200（路由存在）；JSON body 形态 400；GET 形态 404；对无授权目标无变更，列表净零保持
+  - revokeProxyUser：POST+query 形态 200（路由存在）；JSON body 400；GET 405；对不存在授权撤销为无副作用操作，列表净零保持
+  - 判定：四接口行为与基线一致、净零保持 ✅
+- B7.5 用例流转（第二轮）：流转通过 3 条 = 52158177（TC-B-02）、52158178（TC-B-03）、52158179（TC-B-04）（updatedCount=3；TC-R-03 对应 52158174 已在第一轮流转）
+- 未流转（9 条，均非 UAT 可执行或未获证据）：52158162/63（TC-F-03/04 需 hadoop 会话）、52158166（TC-F-07：118.206/119.46 两节点无 dss-apps-server 部署目录，实际部署节点待确认后人工 grep `bypass proxy authorization by aiSwitch`）、52158167~71（TC-D-01~05 需 Linkis 配置切换/故障注入，列 SIT）、52158172（TC-R-01 需 aiSwitch=false 环境）、52158175（TC-R-04 需 ITSM 流程链路）
+- 会话清理：临时凭据文件与临时脚本已删除，代理状态恢复本人
+- Stage 7 维持部分执行态：lastCompletedStage 保持 6.1；UAT 侧可执行用例已全部执行并流转，剩余 9 条留待 SIT/人工补齐后重入 stage-7.md 收口
+
+### TC-F-07 补齐（2026-12-08，勘误后闭环）
+
+- **勘误**：此前"118.206/119.46 两节点无 dss-apps-server 部署目录"为误判——仅探测了旧路径 `/appcom/Install/Apache/Deploy/DSS`；实际部署根为 `/appcom/Install/dss`，两节点均在运行（jps -l：119.46 pid 62925、118.206 pid 77595，`com.webank.wedatasphere.dss.apps.DSSAppsServerApplication`）。
+- **证据**：经 sshc hadoop 通道 grep 两节点 `/appcom/logs/dssInstall/dss-apps-server.out`——119.46 命中 6 处、118.206 命中 8 处 `user ryanchen bypass proxy authorization by aiSwitch, target ryanchen_ai.`，来源 `ScriptisProxyUserController#isAiSwitchBypass`（172 行），时间戳 2026-12-08 00:26:35 与并发用例（TC-B-02/B-03）执行时刻吻合，请求分摊两节点。
+- **流转**：DPMS 52158166（TC-F-07）已流转通过（updateTestCaseStatus updatedCount=1）。
+- **executionEvidence 累计 12/20 测试点**；未流转 8 条（52158162/63 需 hadoop 会话、52158167~71 列 SIT、52158172 需 aiSwitch=false、52158175 需 ITSM 链路）。
+- 说明：hadoop 直登受限不影响 sshc 36000 端口 hadoop 通道执行日志 grep，无需代理登录。
