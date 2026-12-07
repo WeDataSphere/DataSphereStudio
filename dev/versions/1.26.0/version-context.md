@@ -19,25 +19,25 @@ requirementContextIndex:
   REQ-04:
     taskName: "permission-selfcheck-sql"
     contextPath: "dev/versions/1.26.0/active/permission-selfcheck-sql/context.md"
-    currentStage: "6"
-    lastCompletedStage: "5.5"
-    contextRevision: 2
+    currentStage: "7"
+    lastCompletedStage: "6.1"
+    contextRevision: 4
     status: "development"
     segmentProgress:
-      P1: {status: "running"}
-      S1: {status: "pending"}
-      P2: {status: "pending"}
-      S2: {status: "pending"}
-      D: {status: "pending"}
-      V: {status: "pending"}
+      P1: {status: "development"}
+      S1: {status: "development"}
+      P2: {status: "development"}
+      S2: {status: "development"}
+      D: {status: "development"}
+      V: {status: "development"}
   REQ-01:
     taskName: ai-user-switch
     contextPath: dev/versions/1.26.0/active/ai-user-switch/context.md
-    currentStage: '1.1'
-    lastCompletedStage: '1'
-    contextRevision: 11
-    status: running
-    checkpointId: 1.26.0:REQ-01:1:2026-11-12T11:30:00+08:00
+    currentStage: '7'
+    lastCompletedStage: '6.1'
+    contextRevision: 15
+    status: development
+    checkpointId: 1.26.0:REQ-01:7:2026-11-25T21:45:00+08:00
     segmentProgress:
       P1:
         status: running
@@ -53,7 +53,23 @@ requirementContextIndex:
         status: pending
 openRisks: []
 stage10Result: {}
-updatedAt: "2026-11-12T23:00:00+08:00"
+dpmsAttachLog:
+  - storyId: 563869
+    title: "【低风险】【系统优化】【DSS】【安全漏洞】【前端需求】dompurify组件升级"
+    attachedAt: "2026-11-25T19:50:00+08:00"
+    preAttachPlatformRef: "releasePlan 181933（远端已关联，本地此前无记录）"
+    dpmsResult:
+      updateStory: "success"
+      associate: "success"
+    localResult:
+      requirementsEntry: "success"
+      contextIndexEntry: "success"
+    resumedFrom: null
+    removedAt: "2026-12-07T00:00:00+08:00"
+    removedBy: "ryanchen"
+    removedRef: "DPMS releasePlan 181933（用户在平台删除该需求，story 563869 dompurify组件升级已移除）"
+    removalNote: "用户于DPMS发布计划181933删除dompurify需求；本地同步移除 requirementContextIndex.REQ-03 与 versions.json 登记项；context目录 dev/versions/1.26.0/active/dompurify-upgrade/ 保留留痕"
+updatedAt: "2026-12-07T00:00:00+08:00"
 stabilityRisksIndex:
   REQ-01:
   - risk_type: 依赖
