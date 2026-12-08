@@ -26,6 +26,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+import scala.Option;
 import scala.Tuple2;
 
 import javax.servlet.http.Cookie;
@@ -110,7 +111,7 @@ public class DssProxyUserController {
         try {
             if ((ProxyUserConfiguration.DS_PROXY_SELF_ENABLE.getValue() && userRep.getUserName().equalsIgnoreCase(userRep.getProxyUserName())) ||
                     dssProxyUserService.isExists(userRep.getUserName(), userRep.getProxyUserName(), workspace) ||
-                    isAiSwitchBypass(username, userRep.getProxyUserName())) {
+                    isAiSwitchBypass(username, userRep.getProxyUserName(), req)) {
                 ProxyUserSSOUtils.removeProxyUser(ScalaFunctionAdapter.doSupplier(req::getCookies));
             } else {
                 LOGGER.info("user {} have no permission to proxy to user {}.", userRep.getUserName(), userRep.getProxyUserName());
@@ -141,29 +142,36 @@ public class DssProxyUserController {
 
     /* ==================== AI 用户切换豁免（REQ-01，1.26.0） ====================
      * 设计依据：docs/1.26.0/design/REQ-01_新增AI用户切换_设计.md §1.1.2~§1.1.6 / §2.1 / §2.2。
-     * 豁免语义：aiSwitch=true 且目标为当前登录用户派生的 _ai 用户时，跳过 isExists 代理授权校验。
+     * 豁免语义：aiSwitch=true 且目标 ∈ {当前登录用户+_ai} ∪ {当前代理用户+_ai}（双派生源，设计 §2.2
+     * derivedSources）时，跳过 isExists 代理授权校验。
+     * 修正（1.26.0 UAT 反馈）：原实现仅以 getLoginUsername 单源判定，并假设"代理已生效时即为代理后身份"
+     * ——实际代理 cookie 生效期间登录票据仍是真实用户（如 stacyyan 代理 hduser0506 后切换 hduser0506_ai，
+     * hduser0506_ai ≠ stacyyan_ai 且无对应授权记录而误拒）；现按设计补齐第二派生源，当前代理用户自请求
+     * cookie 读取（ProxyUserSSOUtils 口径，与写入同源，设计 §2.2 RISK5）。
      * 调用次序说明：豁免判定置于 isExists 之后（布尔等价重排）——仅本地无授权记录的请求才触发
      * Linkis 外部调用，本人切换分支（短路在前）与已有授权用户零额外开销（设计 §1.1.6 延迟目标）。
      */
 
     /**
-     * AI 用户切换豁免判定（设计 §1.1.3 / §2.1）。
-     * 判定次序：hadoop 两拒硬约束最先 → 豁免目标精确全等 → aiSwitch 实时查询。
+     * AI 用户切换豁免判定（设计 §1.1.3 / §2.1 / §2.2）。
+     * 判定次序：hadoop 两拒硬约束最先 → 豁免目标精确全等（双派生源）→ aiSwitch 实时查询。
      *
-     * @param username      当前登录用户名（SecurityFilter.getLoginUsername；代理已生效时为代理后身份，
-     *                      单源即覆盖设计"当前用户/当前代理用户"两个派生场景）
+     * @param username      当前登录用户名（SecurityFilter.getLoginUsername；代理已生效时仍为真实登录用户）
      * @param proxyUserName 目标代理用户
+     * @param req           当前请求（用于读取 cookie 中已生效的当前代理用户作为第二派生源）
      * @return true 表示豁免 isExists 授权校验
      */
-    private boolean isAiSwitchBypass(String username, String proxyUserName) {
+    private boolean isAiSwitchBypass(String username, String proxyUserName, HttpServletRequest req) {
         // R2.1 hadoop 两拒（硬约束：hadoop 用户不允许切换 _ai 用户；派生源 hadoop 的 hadoop_ai 目标同样拒绝）
         if (ProxyUserConfiguration.HADOOP_USER.equalsIgnoreCase(username) ||
                 ProxyUserConfiguration.HADOOP_USER.equalsIgnoreCase(stripAiSuffix(proxyUserName))) {
             LOGGER.info("user {} try to switch to {} is rejected by hadoop ai-switch deny rule.", username, proxyUserName);
             return false;
         }
-        // R2.4 豁免目标精确全等：仅 当前登录用户+_ai（他人派生 _ai 等任意其他目标不豁免，走原校验）
-        if (!proxyUserName.equals(username + ProxyUserConfiguration.AI_USER_SUFFIX)) {
+        // R2.4 豁免目标精确全等（双派生源）：{username+_ai} ∪ {当前代理用户+_ai}；未切换过代理时退化为
+        // {username}（设计 §2.2）。他人派生 _ai、任意非派生目标不豁免，走原 isExists 校验。
+        if (!isAiDerivedTarget(username, proxyUserName) &&
+                !isAiDerivedTarget(currentProxyUserFromCookie(req), proxyUserName)) {
             return false;
         }
         // R1.1 aiSwitch 以当次请求实时查询为准，不做本地缓存
@@ -172,6 +180,32 @@ public class DssProxyUserController {
             LOGGER.info("user {} bypass proxy authorization by aiSwitch, target {}.", username, proxyUserName);
         }
         return aiSwitch;
+    }
+
+    /**
+     * 派生源精确全等判定：目标 == 派生源 + _ai；派生源为空、或派生源本身已是 _ai 用户（防 _ai 链式
+     * 派生出 _ai_ai 目标）时不豁免。
+     */
+    private boolean isAiDerivedTarget(String source, String target) {
+        if (StringUtils.isEmpty(source) || source.endsWith(ProxyUserConfiguration.AI_USER_SUFFIX)) {
+            return false;
+        }
+        return target.equals(source + ProxyUserConfiguration.AI_USER_SUFFIX);
+    }
+
+    /**
+     * 读取请求 cookie 中已生效的当前代理用户（与写入同源 ProxyUserSSOUtils，设计 §2.2 RISK5）；
+     * 未切换过代理或读取异常时返回 null（降级不阻断，由登录用户单源兜底）。
+     */
+    private String currentProxyUserFromCookie(HttpServletRequest req) {
+        try {
+            Option<String> proxyUser = ProxyUserSSOUtils.getProxyUserUsername(req);
+            return proxyUser.isEmpty() ? null : proxyUser.get();
+        } catch (Exception exception) {
+            LOGGER.warn("read current proxy user from cookie degraded: {}: {}.",
+                    exception.getClass().getSimpleName(), exception.getMessage());
+            return null;
+        }
     }
 
     /**
